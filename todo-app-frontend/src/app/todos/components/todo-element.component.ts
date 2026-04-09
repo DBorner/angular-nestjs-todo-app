@@ -8,53 +8,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
   selector: '[app-todo-element]',
   standalone: true,
   imports: [DatePipe],
-  styles: [
-    `
-      td {
-        padding: 5px;
-      }
-      .actions {
-        display: flex;
-        gap: 8px;
-        justify-content: center;
-      }
-
-      .icon-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 6px;
-        border-radius: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #666;
-        transition:
-          background-color 0.2s,
-          color 0.2s;
-      }
-      .icon-btn:hover:not(:disabled) {
-        background-color: #f0f0f0;
-        color: #333;
-      }
-      .icon-btn.edit-btn:hover:not(:disabled) {
-        color: #007bff;
-        background-color: #e6f2ff;
-      }
-      .icon-btn.delete-btn:hover:not(:disabled) {
-        color: #dc3545;
-        background-color: #fde8e9;
-      }
-      .icon-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-      .completed-text {
-        text-decoration: line-through;
-        color: #888;
-      }
-    `,
-  ],
+  styleUrl: './todo-element.component.css',
   template: `
     <td style="text-align: center;" [style.opacity]="isUpdating() ? 0.5 : 1">
       <input

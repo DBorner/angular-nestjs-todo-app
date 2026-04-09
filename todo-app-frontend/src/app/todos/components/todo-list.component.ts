@@ -19,10 +19,10 @@ import { TodoModalComponent } from './todo-modal.component';
           <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
             <input
               type="checkbox"
-              [checked]="excludeCompleted()"
-              (change)="excludeCompleted.set($any($event.target).checked); page.set(1)"
+              [checked]="!excludeCompleted()"
+              (change)="excludeCompleted.set(!excludeCompleted()); page.set(1)"
             />
-            Hide completed items
+            show completed items
           </label>
         </div>
       </div>
@@ -30,11 +30,11 @@ import { TodoModalComponent } from './todo-modal.component';
       <table>
         <thead>
           <tr>
-            <th style="width: 50px; text-align: center;">Done</th>
+            <th class="done-col">Done</th>
             <th>Name</th>
             <th>Due</th>
             <th>Completed</th>
-            <th style="width: 120px; text-align: center;">Actions</th>
+            <th class="actions-col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -66,7 +66,7 @@ import { TodoModalComponent } from './todo-modal.component';
 
       @if (total() > pageSize) {
         <div class="pagination-bar">
-          <p style="color: #555; font-size: 14px; margin: 0;">{{ range() }}</p>
+          <p class="pagination-info">{{ range() }}</p>
 
           <div class="pagination-links">
             <button (click)="setPage(page() - 1)" [disabled]="page() === 1">Prev</button>
@@ -162,8 +162,6 @@ export class TodoListComponent {
 
   updateTodoLocally(updatedTodo: Todo) {
     if (this.excludeCompleted() && updatedTodo.completionDate) {
-      // If we are hiding completed items and this item is now completed,
-      // it should disappear from the list. Reloading ensures pagination stays accurate.
       this.refreshList();
       return;
     }
@@ -179,8 +177,6 @@ export class TodoListComponent {
   }
 
   removeTodoLocally(deletedId: string) {
-    // When an item is deleted, it shifts the entire pagination.
-    // We should reload to pull the next item from the next page.
     this.refreshList();
   }
 
