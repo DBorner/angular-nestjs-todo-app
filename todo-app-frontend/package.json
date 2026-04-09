@@ -10,7 +10,6 @@
     "serve:ssr:todo-app-frontend": "node dist/todo-app-frontend/server/server.mjs"
   },
   "private": true,
-  "packageManager": "npm@10.9.3",
   "dependencies": {
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",

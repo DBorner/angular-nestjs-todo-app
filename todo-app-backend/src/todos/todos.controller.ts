@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Patch,
   Delete,
   Param,
   Query,
@@ -10,10 +11,14 @@ import {
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
+  ParseIntPipe,
+  DefaultValuePipe,
 } from '@nestjs/common';
 import { TodosService } from './todos.service';
 import { Todo } from './entities/todo.entity';
 import { CreateTodoDto } from './dto/create-todo.dto';
+import { UpdateTodoDto } from './dto/update-todo.dto';
+import { PaginatedTodosResultDto } from './dto/paginated-todos.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -40,22 +45,36 @@ export class TodosController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all todos' })
+  @ApiOperation({ summary: 'Get all todos (paginated)' })
   @ApiQuery({
     name: 'excludeCompleted',
     required: false,
     type: Boolean,
     description: 'Filter out completed todos',
   })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Number of items per page (default 10)',
+  })
   @ApiResponse({
     status: 200,
-    description: 'Returns an array of todos.',
-    type: [Todo],
+    description: 'Returns a paginated array of todos.',
+    type: PaginatedTodosResultDto,
   })
   async findAll(
     @Query('excludeCompleted') excludeCompleted?: string,
-  ): Promise<Todo[]> {
-    return this.todosService.findAll(excludeCompleted === 'true');
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number = 1,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number = 10,
+  ): Promise<PaginatedTodosResultDto> {
+    return this.todosService.findAll(excludeCompleted === 'true', page, limit);
   }
 
   @Get(':id')
@@ -73,6 +92,35 @@ export class TodosController {
       throw new NotFoundException(`Todo with ID ${id} not found`);
     }
     return todo;
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update a todo' })
+  @ApiParam({ name: 'id', description: 'The UUID of the todo' })
+  @ApiResponse({
+    status: 200,
+    description: 'The todo has been successfully updated.',
+    type: Todo,
+  })
+  @ApiResponse({ status: 404, description: 'Todo not found.' })
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateTodoDto: UpdateTodoDto,
+  ): Promise<Todo> {
+    return this.todosService.update(id, updateTodoDto);
+  }
+
+  @Patch(':id/complete')
+  @ApiOperation({ summary: 'Mark a todo as completed' })
+  @ApiParam({ name: 'id', description: 'The UUID of the todo' })
+  @ApiResponse({
+    status: 200,
+    description: 'The todo has been successfully marked as completed.',
+    type: Todo,
+  })
+  @ApiResponse({ status: 404, description: 'Todo not found.' })
+  async complete(@Param('id', ParseUUIDPipe) id: string): Promise<Todo> {
+    return this.todosService.update(id, { completionDate: new Date() });
   }
 
   @Delete(':id')
