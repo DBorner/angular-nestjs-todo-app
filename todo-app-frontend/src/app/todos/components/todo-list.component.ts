@@ -38,7 +38,11 @@ import { TodoModalComponent } from './todo-modal.component';
           </tr>
         </thead>
         <tbody>
-          @if (data.isLoading()) {
+          @if (data.error()) {
+            <tr>
+              <td colspan="5" class="empty-state">Something went wrong try again later</td>
+            </tr>
+          } @else if (data.isLoading()) {
             <tr>
               <td colspan="5" class="empty-state">Loading items…</td>
             </tr>
