@@ -27,6 +27,14 @@
   align-items: center;
 }
 
+.page-error {
+  padding: 10px 12px;
+  border: 1px solid #f5c2c7;
+  border-radius: 6px;
+  background: #fff1f3;
+  color: #b42318;
+}
+
 table {
   width: 100%;
   background: white;

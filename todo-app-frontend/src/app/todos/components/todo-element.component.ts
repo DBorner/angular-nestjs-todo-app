@@ -2,7 +2,8 @@ import { Component, input, output, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Todo } from '../../../interfaces/todo.interface';
 import { TodosService } from '../services/todos.service';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
+import { getTodoErrorMessage } from '../utils/todo-error-message';
 
 @Component({
   selector: '[app-todo-element]',
@@ -63,6 +64,7 @@ export class TodoElementComponent {
   updated = output<Todo>();
   deleted = output<string>();
   editTodo = output<Todo>();
+  actionError = output<string>();
 
   isUpdating = signal(false);
 
@@ -76,7 +78,7 @@ export class TodoElementComponent {
         },
         error: (err) => {
           this.isUpdating.set(false);
-          console.error('Failed to uncomplete todo', err);
+          this.actionError.emit(getTodoErrorMessage(err, 'Failed to update the todo status.'));
         },
       });
     } else {
@@ -87,7 +89,7 @@ export class TodoElementComponent {
         },
         error: (err) => {
           this.isUpdating.set(false);
-          console.error('Failed to complete todo', err);
+          this.actionError.emit(getTodoErrorMessage(err, 'Failed to update the todo status.'));
         },
       });
     }
@@ -103,7 +105,7 @@ export class TodoElementComponent {
         },
         error: (err) => {
           this.isUpdating.set(false);
-          console.error('Failed to delete todo', err);
+          this.actionError.emit(getTodoErrorMessage(err, 'Failed to delete the todo.'));
         },
       });
     }

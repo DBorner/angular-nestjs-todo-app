@@ -1,4 +1,4 @@
-import { Component, input, output, signal, effect } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { Todo } from '../../../interfaces/todo.interface';
 
 @Component({
@@ -19,8 +19,13 @@ import { Todo } from '../../../interfaces/todo.interface';
             (input)="updateName($event)"
             (keyup.enter)="save()"
             (keyup.escape)="close.emit()"
+            [attr.aria-invalid]="!!nameError()"
+            [class.input-error]="!!nameError()"
             autofocus
           />
+          @if (nameError()) {
+            <p class="field-error">{{ nameError() }}</p>
+          }
         </div>
 
         <div class="form-group">
@@ -43,9 +48,13 @@ import { Todo } from '../../../interfaces/todo.interface';
           />
         </div>
 
+        @if (errorMessage()) {
+          <div class="form-error" role="alert">{{ errorMessage() }}</div>
+        }
+
         <div class="modal-actions">
           <button (click)="close.emit()" [disabled]="isSaving()">Cancel</button>
-          <button class="primary" (click)="save()" [disabled]="!name().trim() || isSaving()">
+          <button class="primary" (click)="save()" [disabled]="isSaving()">
             {{ isSaving() ? 'Saving...' : 'Save' }}
           </button>
         </div>
@@ -56,6 +65,7 @@ import { Todo } from '../../../interfaces/todo.interface';
 export class TodoModalComponent {
   todo = input<Todo | null>(null);
   isSaving = input<boolean>(false);
+  errorMessage = input<string | null>(null);
 
   saveEvent = output<{ name: string; dueDate: Date | null; completionDate: Date | null }>();
   close = output<void>();
@@ -63,14 +73,19 @@ export class TodoModalComponent {
   name = signal('');
   dueDate = signal('');
   completionDate = signal('');
+  hasAttemptedSave = signal(false);
 
   isEdit = signal(false);
+  readonly nameError = computed(() =>
+    this.hasAttemptedSave() && !this.name().trim() ? 'Name is required.' : null,
+  );
 
   constructor() {
     effect(() => {
       const currentTodo = this.todo();
       if (currentTodo) {
         this.isEdit.set(true);
+        this.hasAttemptedSave.set(false);
         this.name.set(currentTodo.name);
 
         if (currentTodo.dueDate) {
@@ -94,6 +109,7 @@ export class TodoModalComponent {
         }
       } else {
         this.isEdit.set(false);
+        this.hasAttemptedSave.set(false);
         this.name.set('');
         this.dueDate.set('');
         this.completionDate.set('');
@@ -114,6 +130,8 @@ export class TodoModalComponent {
   }
 
   save() {
+    this.hasAttemptedSave.set(true);
+
     if (!this.name().trim()) return;
 
     this.saveEvent.emit({

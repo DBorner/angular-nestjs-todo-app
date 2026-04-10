@@ -44,6 +44,26 @@
   box-sizing: border-box;
 }
 
+.form-group input.input-error {
+  border-color: #dc3545;
+  background: #fff5f5;
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.form-error {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #f5c2c7;
+  border-radius: 6px;
+  background: #fff1f3;
+  color: #b42318;
+}
+
 .modal-actions {
   display: flex;
   justify-content: flex-end;

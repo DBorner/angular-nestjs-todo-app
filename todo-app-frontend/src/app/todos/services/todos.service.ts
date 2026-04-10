@@ -4,18 +4,22 @@ import { Observable } from 'rxjs';
 import { PaginatedTodosResult, Todo } from '../../../interfaces/todo.interface';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TodosService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:3000/api/todos';
 
-  getTodos(page: number, limit: number, excludeCompleted: boolean): Observable<PaginatedTodosResult> {
+  getTodos(
+    page: number,
+    limit: number,
+    excludeCompleted: boolean,
+  ): Observable<PaginatedTodosResult> {
     const params: Record<string, string> = {
       page: page.toString(),
       limit: limit.toString(),
     };
-    
+
     if (excludeCompleted) {
       params['excludeCompleted'] = 'true';
     }

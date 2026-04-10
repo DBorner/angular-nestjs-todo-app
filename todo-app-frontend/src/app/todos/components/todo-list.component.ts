@@ -4,6 +4,7 @@ import { PaginatedTodosResult, Todo } from '../../../interfaces/todo.interface';
 import { TodosService } from '../services/todos.service';
 import { TodoElementComponent } from './todo-element.component';
 import { TodoModalComponent } from './todo-modal.component';
+import { getTodoErrorMessage } from '../utils/todo-error-message';
 
 @Component({
   selector: 'app-todo-list',
@@ -25,6 +26,10 @@ import { TodoModalComponent } from './todo-modal.component';
             show completed items
           </label>
         </div>
+
+        @if (listError()) {
+          <div class="page-error" role="alert">{{ listError() }}</div>
+        }
       </div>
 
       <table>
@@ -40,7 +45,7 @@ import { TodoModalComponent } from './todo-modal.component';
         <tbody>
           @if (data.error()) {
             <tr>
-              <td colspan="5" class="empty-state">Something went wrong try again later</td>
+              <td colspan="5" class="empty-state">{{ loadErrorMessage() }}</td>
             </tr>
           } @else if (data.isLoading()) {
             <tr>
@@ -54,6 +59,7 @@ import { TodoModalComponent } from './todo-modal.component';
                 (updated)="updateTodoLocally($event)"
                 (deleted)="removeTodoLocally($event)"
                 (editTodo)="openEditModal($event)"
+                (actionError)="showListError($event)"
               ></tr>
             }
           } @else {
@@ -90,6 +96,7 @@ import { TodoModalComponent } from './todo-modal.component';
         <app-todo-modal
           [todo]="editingTodo()"
           [isSaving]="isModalSaving()"
+          [errorMessage]="modalError()"
           (close)="closeModal()"
           (saveEvent)="saveTodo($event)"
         ></app-todo-modal>
@@ -107,6 +114,8 @@ export class TodoListComponent {
   readonly isModalOpen = signal(false);
   readonly isModalSaving = signal(false);
   readonly editingTodo = signal<Todo | null>(null);
+  readonly listError = signal<string | null>(null);
+  readonly modalError = signal<string | null>(null);
 
   readonly data = rxResource<
     PaginatedTodosResult,
@@ -139,6 +148,12 @@ export class TodoListComponent {
     return `Showing items ${start}–${end} of ${t}`;
   });
 
+  readonly loadErrorMessage = computed(() =>
+    this.data.error()
+      ? getTodoErrorMessage(this.data.error(), 'Failed to load todo items. Please try again.')
+      : null,
+  );
+
   setPage(newPage: number) {
     if (newPage >= 1 && newPage <= this.totalPages()) {
       this.page.set(newPage);
@@ -150,11 +165,13 @@ export class TodoListComponent {
   }
 
   openCreateModal() {
+    this.clearMessages();
     this.editingTodo.set(null);
     this.isModalOpen.set(true);
   }
 
   openEditModal(todo: Todo) {
+    this.clearMessages();
     this.editingTodo.set(todo);
     this.isModalOpen.set(true);
   }
@@ -162,9 +179,21 @@ export class TodoListComponent {
   closeModal() {
     this.isModalOpen.set(false);
     this.editingTodo.set(null);
+    this.modalError.set(null);
+  }
+
+  clearMessages() {
+    this.listError.set(null);
+    this.modalError.set(null);
+  }
+
+  showListError(message: string) {
+    this.listError.set(message);
   }
 
   updateTodoLocally(updatedTodo: Todo) {
+    this.listError.set(null);
+
     if (this.excludeCompleted() && updatedTodo.completionDate) {
       this.refreshList();
       return;
@@ -181,10 +210,13 @@ export class TodoListComponent {
   }
 
   removeTodoLocally(deletedId: string) {
+    this.listError.set(null);
     this.refreshList();
   }
 
   saveTodo(data: { name: string; dueDate: Date | null; completionDate?: Date | null }) {
+    this.modalError.set(null);
+    this.listError.set(null);
     this.isModalSaving.set(true);
     const currentTodo = this.editingTodo();
 
@@ -197,7 +229,7 @@ export class TodoListComponent {
         },
         error: (err) => {
           this.isModalSaving.set(false);
-          console.error('Failed to update todo', err);
+          this.modalError.set(getTodoErrorMessage(err, 'Failed to save the todo changes.'));
         },
       });
     } else {
@@ -216,7 +248,12 @@ export class TodoListComponent {
               },
               error: (err) => {
                 this.isModalSaving.set(false);
-                console.error('Failed to update newly created todo', err);
+                this.modalError.set(
+                  getTodoErrorMessage(
+                    err,
+                    'Todo was created, but additional details could not be saved.',
+                  ),
+                );
               },
             });
           } else {
@@ -227,7 +264,7 @@ export class TodoListComponent {
         },
         error: (err) => {
           this.isModalSaving.set(false);
-          console.error('Failed to create todo', err);
+          this.modalError.set(getTodoErrorMessage(err, 'Failed to create the todo.'));
         },
       });
     }

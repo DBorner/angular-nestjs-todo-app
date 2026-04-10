@@ -1,21 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Repository, IsNull } from 'typeorm';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Todo } from './entities/todo.entity';
-import { InjectRepository } from '@nestjs/typeorm';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { PaginatedTodosResultDto } from './dto/paginated-todos.dto';
+import { TODO_REPOSITORY, TodoRepository } from './todo.repository.interface';
 
 @Injectable()
 export class TodosService {
   constructor(
-    @InjectRepository(Todo)
-    private todosRepository: Repository<Todo>,
+    @Inject(TODO_REPOSITORY)
+    private readonly todosRepository: TodoRepository,
   ) {}
 
   create(createTodoDto: CreateTodoDto): Promise<Todo> {
-    const todo = this.todosRepository.create(createTodoDto);
-    return this.todosRepository.save(todo);
+    return this.todosRepository.create(createTodoDto);
   }
 
   async findAll(
@@ -23,27 +21,11 @@ export class TodosService {
     page: number = 1,
     limit: number = 10,
   ): Promise<PaginatedTodosResultDto> {
-    const skip = (page - 1) * limit;
-
-    const [data, total] = await this.todosRepository.findAndCount({
-      where: excludeCompleted ? { completionDate: IsNull() } : {},
-      skip,
-      take: limit,
-      order: { id: 'ASC' },
-    });
-
-    return {
-      data,
-      meta: {
-        total,
-        page,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
+    return this.todosRepository.findAll(excludeCompleted ?? false, page, limit);
   }
 
   findOne(id: string): Promise<Todo | null> {
-    return this.todosRepository.findOneBy({ id });
+    return this.todosRepository.findOne(id);
   }
 
   async update(id: string, updateTodoDto: UpdateTodoDto): Promise<Todo> {
@@ -52,11 +34,10 @@ export class TodosService {
       throw new NotFoundException(`Todo with ID ${id} not found`);
     }
 
-    const updatedTodo = this.todosRepository.merge(todo, updateTodoDto);
-    return this.todosRepository.save(updatedTodo);
+    return this.todosRepository.update(todo, updateTodoDto);
   }
 
   async remove(id: string): Promise<void> {
-    await this.todosRepository.delete(id);
+    await this.todosRepository.remove(id);
   }
 }

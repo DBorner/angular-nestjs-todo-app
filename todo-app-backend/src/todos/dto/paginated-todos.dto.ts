@@ -13,9 +13,15 @@ export class PaginatedTodosMetaDto {
 }
 
 export class PaginatedTodosResultDto {
-  @ApiProperty({ type: [Todo], description: 'Array of todos for the current page' })
+  @ApiProperty({
+    type: [Todo],
+    description: 'Array of todos for the current page',
+  })
   data: Todo[];
 
-  @ApiProperty({ type: PaginatedTodosMetaDto, description: 'Pagination metadata' })
+  @ApiProperty({
+    type: PaginatedTodosMetaDto,
+    description: 'Pagination metadata',
+  })
   meta: PaginatedTodosMetaDto;
 }

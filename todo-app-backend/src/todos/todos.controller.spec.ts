@@ -39,7 +39,7 @@ describe('TodosController', () => {
     it('should return a paginated array of todos', async () => {
       const paginatedResult = {
         data: [{ id: '1', name: 'Test Todo' }] as Todo[],
-        meta: { total: 1, page: 1, lastPage: 1 }
+        meta: { total: 1, page: 1, lastPage: 1 },
       };
       service.findAll.mockResolvedValue(paginatedResult);
 
@@ -52,7 +52,7 @@ describe('TodosController', () => {
     it('should pass excludeCompleted to the service', async () => {
       const paginatedResult = {
         data: [{ id: '1', name: 'Test Todo' }] as Todo[],
-        meta: { total: 1, page: 1, lastPage: 1 }
+        meta: { total: 1, page: 1, lastPage: 1 },
       };
       service.findAll.mockResolvedValue(paginatedResult);
 
@@ -112,14 +112,20 @@ describe('TodosController', () => {
 
   describe('complete', () => {
     it('should mark a todo as completed', async () => {
-      const todo = { id: '1', name: 'Test Todo', completionDate: new Date() } as Todo;
+      const todo = {
+        id: '1',
+        name: 'Test Todo',
+        completionDate: new Date(),
+      } as Todo;
 
       service.update.mockResolvedValue(todo);
 
       const result = await controller.complete('1');
 
       expect(result).toEqual(todo);
-      expect(service.update).toHaveBeenCalledWith('1', { completionDate: expect.any(Date) });
+      expect(service.update).toHaveBeenCalledWith('1', {
+        completionDate: expect.any(Date),
+      });
     });
   });
 
