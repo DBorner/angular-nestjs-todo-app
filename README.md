@@ -85,9 +85,6 @@ pnpm run build
 
 ## API Endpoints
 
-## Swagger
-- `http://localhost:3000/api`
-
 ### Health Check
 - `GET /health` - Server health status
 
