@@ -88,7 +88,7 @@ pnpm run build
 ### Health Check
 - `GET /health` - Server health status
 
-### Todos (Subject to implementation)
+### Todos
 - `GET /todos` - List all todos
 - `POST /todos` - Create a new todo
 - `GET /todos/:id` - Get a specific todo
